@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>文浩流程地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Win-House v3.19 — white ground, black type, a little gold. Four colors, each with one job.
+   Layout: one column; numbered sections with a short gold rule; tables without grid; smallest type 16px. */
+:root{
+  color-scheme: light;
+  --white:#FFFFFF; --ink:#1A1A1A;
+  --g55:#737373; --g28:#B8B8B8; --g16:#D6D6D6; --g9:#E8E8E8;   /* gray: secondary text / "other" / hairline / pale tag */
+  --gold:#DF9C41;        /* short rules and chart tints only — never text */
+  --gold-deep:#AF7231;   /* key numbers and the solid "current" tag */
+  --gold-26:#F7E6CF;     /* gold scale, 26% step */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--white);color:var(--ink);font-family:var(--font);font-size:18px;font-weight:400;line-height:1.7}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+[hidden]{display:none!important}
+::selection{background:var(--gold-26);color:var(--ink)}
+html{scrollbar-color:var(--g28) transparent;accent-color:var(--gold-deep)}
+.scroll,.stage{scrollbar-width:thin}
+#flowMain{scroll-margin-top:16px}
+.sec h2,h3{text-wrap:balance} .lead,.note{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.page{max-width:1240px;margin:0 auto;padding:40px 32px 72px}
+
+/* masthead */
+.mast{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.mast img{width:132px;height:auto;flex:none;margin-top:6px}
+.kind{display:inline-block;background:var(--g9);border-radius:9999px;padding:2px 16px;font-size:16px;font-weight:500;letter-spacing:.1em}
+h1{font-size:51px;font-weight:900;letter-spacing:.1em;line-height:1.25;margin:0;white-space:nowrap}
+.ttl{display:flex;flex-wrap:nowrap;align-items:baseline;gap:20px}
+.ttl .sub,.sec .en{white-space:nowrap}
+.rule{display:block;width:83px;height:4px;background:var(--gold);margin:14px 0 12px}
+.sub{font-size:16px;font-weight:500;color:var(--g55);letter-spacing:.22em}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:28px;padding:14px 0;border-top:1px solid var(--g16);border-bottom:1px solid var(--g16)}
+.tabs{display:flex;gap:28px}
+.tabs a{font-size:18px;font-weight:500;color:var(--g55);text-decoration:none;padding:4px 0;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--gold)}
+.sync{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:16px;color:var(--g55)}
+.btn,#syncBtn{font-family:var(--font);font-size:16px;font-weight:500;color:var(--ink);background:var(--white);border:1.5px solid var(--ink);border-radius:9999px;padding:5px 20px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.5;transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease}
+.btn:active,#syncBtn:active,button.tag:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:not(:disabled):hover,#syncBtn:hover{background:var(--ink);color:var(--white)}}
+#syncBtn:disabled{color:var(--g55);border-color:var(--g28);cursor:progress}
+
+/* numbered section heading */
+.sec{display:flex;flex-wrap:nowrap;align-items:baseline;gap:18px;margin:64px 0 18px}
+.sec .num{position:relative;font-size:53px;font-weight:300;line-height:1;padding-bottom:12px}
+.sec .num::after{content:"";position:absolute;left:0;bottom:0;width:53px;height:3px;background:var(--gold)}
+.sec h2{flex:none;font-size:29px;font-weight:700;letter-spacing:.09em;line-height:1.3;margin:0}
+.sec .en{font-size:16px;font-weight:500;color:var(--g55);letter-spacing:.14em}
+.lead{margin:0 0 16px;max-width:38em}
+.note{font-size:16px;color:var(--g55);margin:10px 0}
+
+/* tags — one style, one meaning */
+.tag{display:inline-block;font-family:var(--font);font-size:16px;font-weight:500;line-height:1.5;border-radius:9999px;padding:1px 14px;white-space:nowrap;border:1.5px solid transparent;color:var(--ink);background:transparent}
+.tag.next{background:var(--g9);border-color:var(--g9)}
+.tag.now{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--white)}
+.tag.done{border-color:var(--g28);color:var(--g55)}
+.tag.line{border-color:var(--ink)}
+button.tag{cursor:pointer;padding:4px 18px;transition:transform 160ms var(--ease-out),box-shadow 160ms ease}
+@media (hover:hover) and (pointer:fine){button.tag:not(.picked):not(.now):hover{box-shadow:0 0 0 2px var(--white),0 0 0 3.5px var(--g28)}}
+.pathrow{display:flex;align-items:baseline;gap:18px;margin:0 0 14px}
+.plabel{flex:none;font-size:16px;font-weight:500;color:var(--g55);width:4em}
+.cycles{display:flex;flex-wrap:wrap;gap:10px}
+.tag.role{font-weight:500}
+button.tag.picked{box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink)}
+.tag.haswho{cursor:help}
+.none{font-size:16px;color:var(--g55)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* tables — no grid, no fill */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{font-size:16px;font-weight:500;color:var(--g55);text-align:left;padding:10px 16px 10px 2px;border-bottom:1.2px solid var(--ink);white-space:nowrap}
+td{padding:13px 16px 13px 2px;border-bottom:.6px solid var(--g16);vertical-align:top}
+td:first-child{font-weight:500;white-space:nowrap}
+td:last-child{white-space:nowrap}
+tbody tr:last-child td{border-bottom:1.2px solid var(--ink)}
+.code{font-variant-numeric:tabular-nums}
+.sub{font-size:16px} td .sub,.cval .sub{color:var(--g55);letter-spacing:0;font-weight:400}
+tr.pick{cursor:pointer}
+tr.pick.on td:first-child{box-shadow:inset 4px 0 0 var(--gold);padding-left:14px}
+tr.pick.on .rowbtn{font-weight:700}
+.rowbtn{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+@media (hover:hover) and (pointer:fine){tr.pick:hover .rowbtn{text-decoration:underline;text-underline-offset:4px}}
+
+/* the selected flow */
+.flowttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h3{font-size:21px;font-weight:700;margin:0}
+.flowttl .code{font-size:16px;color:var(--g55)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 6px}
+.mlabel{font-size:16px;color:var(--g55)} .meta .tag{margin-right:14px} .meta .note{margin:0 14px 0 0}
+.nlink{font-size:16px}
+.stage{overflow-x:auto;border-top:1px solid var(--g16);border-bottom:1px solid var(--g16);padding:22px 0;margin-top:6px}
+.stage svg{display:block;margin:0 auto;max-width:none}
+.edge{fill:none;stroke:var(--g55);stroke-width:1.8}
+.arrhead{fill:none;stroke:var(--g55);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.elbg{fill:var(--white)} .eltext{font-family:var(--font);font-weight:500;font-size:16px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.node{cursor:pointer;outline:none}
+.node .shape{fill:var(--white);stroke:var(--ink);stroke-width:1.5;transition:stroke-width 150ms var(--ease-out)}
+.node.dec .shape{fill:var(--gold-26)}
+.node.done .shape{fill:var(--g9)}
+.node.stop .shape{stroke:var(--g55);stroke-dasharray:6 5}
+.node .ntext{font-family:var(--font);font-weight:500;font-size:18px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node:focus-visible .shape,.node.pin .shape{stroke-width:3.2;stroke:var(--ink);stroke-dasharray:none}
+@media (hover:hover) and (pointer:fine){.node:hover .shape{stroke-width:3.2;stroke:var(--ink);stroke-dasharray:none}}
+.node.in{animation:nodeIn 260ms var(--ease-out) both}
+.edges.in{animation:fadeIn 320ms ease both}
+@keyframes nodeIn{from{opacity:0;transform:translateY(-8px)}}
+@keyframes fadeIn{from{opacity:0}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px;color:var(--g55);margin:12px 0 0}
+.lg{display:inline-flex;align-items:center;gap:9px}
+.sw{width:24px;height:15px;border:1.5px solid var(--ink);border-radius:4px;background:var(--white)}
+.sw.dec{transform:rotate(45deg);width:13px;height:13px;border-radius:1px;background:var(--gold-26)}
+.sw.done{background:var(--g9)} .sw.stop{border-color:var(--g55);border-style:dashed}
+
+/* hover card */
+#card{position:fixed;z-index:20;width:420px;max-width:calc(100vw - 24px);background:var(--white);border:1.5px solid var(--ink);border-radius:14px;padding:18px 22px;font-size:16px;line-height:1.65}
+#card,#who{box-shadow:0 14px 34px -14px rgba(26,26,26,.32)}
+#card.pinned{border-width:2.5px;padding:17px 21px}
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:10px;margin-bottom:6px;border-bottom:1.2px solid var(--ink)}
+.chead strong{font-size:21px;font-weight:700}
+.ctype{font-size:16px;color:var(--g55);white-space:nowrap}
+.crow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:.6px solid var(--g16);align-items:start}
+.crow:last-child{border-bottom:0;padding-bottom:0}
+.clabel{font-size:16px;color:var(--g55)}
+.atitle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:500}
+.cdocs{margin:0;padding-left:20px}
+.cval .note{margin:0}
+
+/* who holds a role now */
+#who{position:fixed;z-index:30;pointer-events:none;min-width:300px;max-width:min(460px,calc(100vw - 24px));background:var(--white);border:1.5px solid var(--ink);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.6}
+.whead{display:flex;align-items:baseline;gap:10px;padding-bottom:8px;margin-bottom:4px;border-bottom:1.2px solid var(--ink)}
+.whead strong{font-size:18px;font-weight:700} .whead span{color:var(--g55)}
+.wrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:.6px solid var(--g16)}
+.wrow:last-child{border-bottom:0;padding-bottom:0}
+.wrow b{font-weight:700}
+.wp{display:flex;flex-wrap:wrap;gap:0 12px} .wp .mail{color:var(--g55);overflow-wrap:anywhere}
+
+/* suggestions */
+.partcell{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.manage{font-size:16px}
+@media (max-width:760px){
+  .page{padding:24px 16px 56px} h1{font-size:30px;letter-spacing:.06em} .ttl{gap:10px} .xtra{display:none}
+  .sec{margin-top:48px;gap:12px} .sec .num{font-size:38px} .sec .num::after{width:38px} .sec h2{font-size:23px;letter-spacing:.04em} .sec .en{letter-spacing:.04em}
+  .mast img{width:88px;margin-top:0} .sync{margin-left:0;flex-wrap:wrap} .tabs{gap:22px}
+  .mast .sub{letter-spacing:.04em} .mast{gap:12px;align-items:center}
+  .pathrow{flex-direction:column;gap:6px} .plabel:empty{display:none}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 0;border-bottom:.6px solid var(--g16)}
+  tbody tr:first-child{border-top:1.2px solid var(--ink)} tbody tr:last-child{border-bottom:1.2px solid var(--ink)}
+  td,tbody tr:last-child td{border:0;padding:0;white-space:normal} td:first-child{flex:none;color:var(--g55)}
+  td:nth-child(2){flex:1 1 calc(100% - 7em);font-weight:500} td:nth-child(n+3){flex:0 1 auto}
+  tr.pick.on td:first-child{box-shadow:none;padding-left:0;color:var(--gold-deep);font-weight:700}
+}
+@media (max-width:360px){h1{font-size:26px;letter-spacing:.04em} .ttl{gap:8px} .mast .sub{letter-spacing:0} .mast img{width:56px}}
+@media (pointer:coarse){button.tag{padding:8px 18px} .btn,#syncBtn{padding:9px 22px} .tabs a{padding:10px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.node.in{animation:fadeIn 200ms ease both}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="mast">
+      <div>
+        <div class="ttl"><h1>流程地圖</h1><span class="sub">PROCESS MAP<span class="xtra"> · 內部工具</span></span></div>
+        <span class="rule"></span>
+      </div>
+      <img src="data:image/png;base64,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" alt="Win-House Group 文浩集團">
+    </div>
+    <div class="bar">
+      <nav class="tabs" aria-label="檢視"><a id="tabFlows" href="#flows">流程</a><a id="tabDocs" href="#docs">文件</a></nav>
+      <a class="manage" href="https://app.notion.com/p/4299b5e5fe1f8140ac4def026bdabf9f" target="_blank" rel="noopener">在 Notion 管理資料</a>
+      <div class="sync"><span id="syncText"></span><button id="syncBtn" type="button" hidden>重新整理</button></div>
+    </div>
+  </header>
+  <div id="viewFlows"><section id="picker"></section><section id="flowMain"></section></div>
+  <div id="viewDocs" hidden><section id="docsMain"></section></div>
+</div>
+<div id="card" role="dialog" aria-label="步驟說明" hidden></div>
+<div id="who" role="tooltip" hidden></div>
+<script type="application/json" id="snapshot">{"at": 1796184188622, "stepsDb": "https://app.notion.com/p/4299b5e5fe1f81c2aa50c29e0a6e7db4", "sources": {"flows": "collection://4299b5e5-fe1f-8105-83a7-000b4328528c", "docs": "collection://4299b5e5-fe1f-8111-8e46-000b297c607d", "auth": "collection://4299b5e5-fe1f-8107-afea-000b01c8ed32", "steps": "collection://4299b5e5-fe1f-81c5-98b0-000b7d93bc9e", "roles": "collection://4299b5e5-fe1f-81f8-8ac8-000b73c17889", "people": "collection://4299b5e5-fe1f-8122-9068-000b98c9234a"}, "flows": [{"id": "4299b5e5fe1f81efbe44f81ecb0ecf75", "code": "銷-P01", "name": "一般報價／議價", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8118bb96eefd2a46f8a6", "4299b5e5fe1f8145baa8e3cdefa2fe8b", "4299b5e5fe1f810db775c9e8729bb88b"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f817ba246c1a5dcf5e3bf", "code": "銷-P02", "name": "新客戶開發", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f8181833de5d9437136fd", "code": "銷-P03", "name": "客戶拜訪", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81f6af39f6a3a7385839", "code": "銷-P04", "name": "設計承認／替代料", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "既有待檢視", "docs": [], "note": "業務SOP 內另有一筆「替代料」，內容重複，建議合併"}, {"id": "4299b5e5fe1f81f08c75f88abbd3bac2", "code": "銷-P05", "name": "環保資料申請", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81f388d6cf174ae19590", "code": "銷-P06", "name": "品質苦情（客訴）", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "既有待檢視", "docs": ["4299b5e5fe1f8176828aeea2e6043585"], "note": ""}, {"id": "4299b5e5fe1f811bac74f3c6c25b165a", "code": "銷-P07", "name": "交期缺貨應對", "cycle": "7 銷", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8145baa8e3cdefa2fe8b", "4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81af9b82e319f2dc390d", "code": "銷-P08", "name": "入單／改單", "cycle": "7 銷", "owner": "4299b5e5fe1f81e98f62ed6aede740bf", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f8173add9c8480d1fce9f", "code": "銷-P09", "name": "回覆客人／業務", "cycle": "7 銷", "owner": "4299b5e5fe1f81e98f62ed6aede740bf", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81c08524ccb8737881a7", "code": "財-P01", "name": "貨款回收", "cycle": "2 財", "owner": "4299b5e5fe1f81b79cc9d3bd03436c4a", "co": ["4299b5e5fe1f8109a458e3b119b9d0f9"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81b49a47f7c6a706054b", "code": "財-P02", "name": "費用申請及管理", "cycle": "2 財", "owner": "4299b5e5fe1f8109a458e3b119b9d0f9", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81bc8428e05b0bd22cbd", "code": "財-P03", "name": "客戶授信申請與調整", "cycle": "2 財", "owner": "4299b5e5fe1f8109a458e3b119b9d0f9", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a", "4299b5e5fe1f810db775c9e8729bb88b"], "status": "待建立", "docs": ["4299b5e5fe1f814b90b6e61917de8307"], "note": ""}, {"id": "4299b5e5fe1f816ba486e2d6341705b3", "code": "財-P04", "name": "備貨資金動用", "cycle": "2 財", "owner": "4299b5e5fe1f8118bb96eefd2a46f8a6", "co": ["4299b5e5fe1f8145baa8e3cdefa2fe8b", "4299b5e5fe1f8109a458e3b119b9d0f9", "4299b5e5fe1f81bbb955c9aa205c0736"], "status": "待建立", "docs": [], "note": ""}, {"id": "4299b5e5fe1f813e9016c818d82a854c", "code": "財-P05", "name": "月結與開票", "cycle": "2 財", "owner": "4299b5e5fe1f8109a458e3b119b9d0f9", "co": ["4299b5e5fe1f81e98f62ed6aede740bf"], "status": "待建立", "docs": [], "note": ""}, {"id": "4299b5e5fe1f815e9261dcc6da7eead8", "code": "採-P01", "name": "追蹤交期", "cycle": "5 採", "owner": "4299b5e5fe1f81e98f62ed6aede740bf", "co": ["4299b5e5fe1f8145baa8e3cdefa2fe8b"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f814186d5c2a08438f999", "code": "採-P02", "name": "採購下單（有訂單對應）", "cycle": "5 採", "owner": "4299b5e5fe1f8145baa8e3cdefa2fe8b", "co": [], "status": "待建立", "docs": [], "note": "既有頁面的「採購」區目前是空的"}, {"id": "4299b5e5fe1f81f6a778e2143c814e51", "code": "採-P03", "name": "同行貿易商調貨", "cycle": "5 採", "owner": "4299b5e5fe1f8145baa8e3cdefa2fe8b", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "status": "待建立", "docs": ["4299b5e5fe1f819096ebdeb0d0b5b9c7"], "note": ""}, {"id": "4299b5e5fe1f813c9c80e0f551115e54", "code": "庫-P01", "name": "進貨", "cycle": "6 庫", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": [], "status": "既有待檢視", "docs": [], "note": "原表的權責欄填的是人名，轉入時請改為職位"}, {"id": "4299b5e5fe1f81429819cd0ba8d10397", "code": "庫-P02", "name": "貼標", "cycle": "6 庫", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81e5927ff3f0624eccb4", "code": "庫-P03", "name": "印製貼標", "cycle": "6 庫", "owner": "4299b5e5fe1f81e98f62ed6aede740bf", "co": [], "status": "既有待檢視", "docs": [], "note": "與 庫-P02 貼標相連，建議畫成同一張流程圖"}, {"id": "4299b5e5fe1f81c991d5e9b680308fd9", "code": "庫-P04", "name": "安排出貨", "cycle": "6 庫", "owner": "4299b5e5fe1f81e98f62ed6aede740bf", "co": ["4299b5e5fe1f810f8a42c6f0d7519bb0"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f8161aba7d00969014d43", "code": "庫-P05", "name": "出貨及檢查", "cycle": "6 庫", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81a49cf7ffcee8d67853", "code": "庫-P06", "name": "倉庫管理", "cycle": "6 庫", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": [], "status": "既有待檢視", "docs": [], "note": "原表的權責欄填的是人名，轉入時請改為職位"}, {"id": "4299b5e5fe1f81369732cd115e179168", "code": "庫-P07", "name": "盤點與呆滯庫存處理", "cycle": "6 庫", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": ["4299b5e5fe1f8109a458e3b119b9d0f9", "4299b5e5fe1f8118bb96eefd2a46f8a6"], "status": "待建立", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81108db8f83b745f1d7d", "code": "品-P01", "name": "新代理品牌導入評估", "cycle": "3 品", "owner": "4299b5e5fe1f8118bb96eefd2a46f8a6", "co": ["4299b5e5fe1f81bbb955c9aa205c0736", "4299b5e5fe1f81818e85e59deb0dab46"], "status": "待建立", "docs": [], "note": "既有頁面的「新代理品牌」區目前是空的"}, {"id": "4299b5e5fe1f812082b9dae52c480d42", "code": "廠-P01", "name": "TDK 楊梅（台灣）實驗室測試申請", "cycle": "4 廠", "owner": "4299b5e5fe1f8118bb96eefd2a46f8a6", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "status": "既有待檢視", "docs": ["4299b5e5fe1f811c8b88f872f78d0121"], "note": ""}, {"id": "4299b5e5fe1f81b0b302c4629b93828f", "code": "廠-P02", "name": "樣品申請", "cycle": "4 廠", "owner": "4299b5e5fe1f8118bb96eefd2a46f8a6", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a", "4299b5e5fe1f81e98f62ed6aede740bf"], "status": "待建立", "docs": [], "note": ""}, {"id": "4299b5e5fe1f810c83f5fe55c563895c", "code": "廠-P03", "name": "原廠合約與 Rebate 管理", "cycle": "4 廠", "owner": "4299b5e5fe1f8118bb96eefd2a46f8a6", "co": ["4299b5e5fe1f8109a458e3b119b9d0f9", "4299b5e5fe1f81bbb955c9aa205c0736"], "status": "待建立", "docs": [], "note": ""}, {"id": "4299b5e5fe1f8139ae6ede51d2404c47", "code": "客-P01", "name": "客戶歸屬認定與異動", "cycle": "8 客", "owner": "4299b5e5fe1f810db775c9e8729bb88b", "co": ["4299b5e5fe1f81b79cc9d3bd03436c4a", "4299b5e5fe1f81bbb955c9aa205c0736"], "status": "待建立", "docs": ["4299b5e5fe1f81c3b486ec9cc67ef095"], "note": ""}, {"id": "4299b5e5fe1f8103bfa3f0d19d5645e9", "code": "人-P01", "name": "名片申請", "cycle": "1 人", "owner": "4299b5e5fe1f810f8a42c6f0d7519bb0", "co": ["4299b5e5fe1f813289cbf00becc9e78c"], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f81e29661ef50f5ff6e6d", "code": "人-P02", "name": "招募任用與到職", "cycle": "1 人", "owner": "4299b5e5fe1f813289cbf00becc9e78c", "co": ["4299b5e5fe1f81bbb955c9aa205c0736"], "status": "待建立", "docs": [], "note": "既有的面試提問、面試文字範例、新人入職任務三頁可併入"}, {"id": "4299b5e5fe1f8122b8c5c04efc7bb036", "code": "人-P03", "name": "績效考核與調薪", "cycle": "1 人", "owner": "4299b5e5fe1f813289cbf00becc9e78c", "co": ["4299b5e5fe1f81bbb955c9aa205c0736", "4299b5e5fe1f81818e85e59deb0dab46"], "status": "待建立", "docs": ["4299b5e5fe1f81e39007e4e615332556", "4299b5e5fe1f8133a591d456ad233510"], "note": ""}, {"id": "4299b5e5fe1f81a78585c2066ed082ef", "code": "人-P04", "name": "職務調整", "cycle": "1 人", "owner": "4299b5e5fe1f813289cbf00becc9e78c", "co": ["4299b5e5fe1f81bbb955c9aa205c0736"], "status": "待建立", "docs": ["4299b5e5fe1f81d3970ecee3dadabb09"], "note": ""}, {"id": "4299b5e5fe1f81fc8cfefdec4b1ba5b7", "code": "治-P01", "name": "Google 網域費用申請", "cycle": "9 數／治", "owner": "4299b5e5fe1f81a3a25edd65a06896cf", "co": [], "status": "既有待檢視", "docs": [], "note": ""}, {"id": "4299b5e5fe1f815790ecc11c4b7b2ad2", "code": "治-P02", "name": "海外分公司成立", "cycle": "9 數／治", "owner": "4299b5e5fe1f81bbb955c9aa205c0736", "co": ["4299b5e5fe1f8109a458e3b119b9d0f9", "4299b5e5fe1f81818e85e59deb0dab46"], "status": "既有待檢視", "docs": ["4299b5e5fe1f81bcb9ebe8c3e80c580e"], "note": ""}, {"id": "4299b5e5fe1f81c799e5f86e460740d4", "code": "治-P03", "name": "制度文件發布與異動", "cycle": "9 數／治", "owner": "4299b5e5fe1f81a3a25edd65a06896cf", "co": ["4299b5e5fe1f81818e85e59deb0dab46"], "status": "待建立", "docs": ["4299b5e5fe1f81f1b545d0e6607df386"], "note": ""}, {"id": "4299b5e5fe1f81128cdfc41a2acfc08a", "code": "治-P04", "name": "系統帳號與權限申請", "cycle": "9 數／治", "owner": "4299b5e5fe1f81a3a25edd65a06896cf", "co": [], "status": "待建立", "docs": ["4299b5e5fe1f8171b2dde3f3da0db1f0"], "note": ""}], "docs": [{"id": "4299b5e5fe1f8171b2dde3f3da0db1f0", "name": "資訊設備管理與汰換報廢作業規則", "no": "TW-2026-001", "ver": "V1", "type": "作業規則", "cycle": "9 數／治", "status": "已公告", "link": "https://app.notion.com/p/35e9b5e5fe1f8093ab4cef8c094bacd3"}, {"id": "4299b5e5fe1f81559e39e59e234604e7", "name": "員工旅遊補助", "no": "TW-2026-002", "ver": "V1", "type": "管理辦法", "cycle": "1 人", "status": "已公告", "link": "https://app.notion.com/p/35e9b5e5fe1f808394dfccd1c81ff42d"}, {"id": "4299b5e5fe1f81eb9feee9e4d6cb26e8", "name": "員工福利健檢與體檢補助", "no": "TW-2026-003", "ver": "V1", "type": "管理辦法", "cycle": "1 人", "status": "已公告", "link": "https://app.notion.com/p/35e9b5e5fe1f8063ae29f33da5e40ae9"}, {"id": "4299b5e5fe1f81c3b486ec9cc67ef095", "name": "客戶資源管理辦法", "no": "GP-2026-001", "ver": "V1", "type": "管理辦法", "cycle": "8 客", "status": "已公告", "link": "https://drive.google.com/file/d/17nOiiHfObkWT_nxDAzQyJSrc9euJRkY1/view"}, {"id": "4299b5e5fe1f81d3970ecee3dadabb09", "name": "職務調整辦法 Job Role Adjustment Policy", "no": "", "ver": "", "type": "管理辦法", "cycle": "1 人", "status": "待編號", "link": "https://app.notion.com/p/2ae9b5e5fe1f80c0b67fc78a596ee065"}, {"id": "4299b5e5fe1f81f1b545d0e6607df386", "name": "流程更改辦法 Process Change Policy", "no": "", "ver": "", "type": "管理辦法", "cycle": "9 數／治", "status": "待編號", "link": "https://app.notion.com/p/2ae9b5e5fe1f809eb6accc617d074858"}, {"id": "4299b5e5fe1f819096ebdeb0d0b5b9c7", "name": "同行貿易商／供應商管理辦法 Trade Management Policy", "no": "", "ver": "", "type": "管理辦法", "cycle": "5 採", "status": "待編號", "link": "https://app.notion.com/p/2969b5e5fe1f81e0ab49e3f9d898d18c"}, {"id": "4299b5e5fe1f814b90b6e61917de8307", "name": "信用額度分級（SAP 設定）", "no": "", "ver": "", "type": "作業規則", "cycle": "2 財", "status": "待編號", "link": "https://app.notion.com/p/3279b5e5fe1f80f6ad9ce945f4e00a1c"}, {"id": "4299b5e5fe1f81bcb9ebe8c3e80c580e", "name": "海外業務規範", "no": "", "ver": "", "type": "管理辦法", "cycle": "7 銷", "status": "待編號", "link": "https://app.notion.com/p/2a49b5e5fe1f80148769fcfb50eb9380"}, {"id": "4299b5e5fe1f815e8638f275afb01761", "name": "工作守則 Employee Handbook", "no": "", "ver": "", "type": "管理辦法", "cycle": "1 人", "status": "待編號", "link": "https://app.notion.com/p/2869b5e5fe1f80fca0d7e7d789cbd62e"}, {"id": "4299b5e5fe1f8133a591d456ad233510", "name": "薪獎制度 Salary & Bonus", "no": "", "ver": "", "type": "管理辦法", "cycle": "1 人", "status": "待編號", "link": "https://app.notion.com/p/2869b5e5fe1f812b9f93f84ceb6efe74"}, {"id": "4299b5e5fe1f81e39007e4e615332556", "name": "績效考核 KPI", "no": "", "ver": "", "type": "管理辦法", "cycle": "1 人", "status": "待編號", "link": "https://app.notion.com/p/28d9b5e5fe1f80cb8d37df28f8bb6a65"}, {"id": "4299b5e5fe1f81ce88d7e24a502789de", "name": "勞動契約書（文浩／香港文浩）", "no": "", "ver": "", "type": "契約範本", "cycle": "1 人", "status": "待編號", "link": "https://app.notion.com/p/2969b5e5fe1f80f4bf10c669ce8e4c7d"}, {"id": "4299b5e5fe1f8176828aeea2e6043585", "name": "客訴 8D Report 範本（宇宙光）", "no": "", "ver": "", "type": "表單範本", "cycle": "7 銷", "status": "待編號", "link": "https://app.notion.com/p/2869b5e5fe1f818faac5c1b3b3faecd3"}, {"id": "4299b5e5fe1f811c8b88f872f78d0121", "name": "PM 原廠聯繫窗口", "no": "", "ver": "", "type": "參考資料", "cycle": "4 廠", "status": "待編號", "link": "https://app.notion.com/p/28b9b5e5fe1f80e2ac2cdeb24a80f81e"}], "auth": [{"id": "4299b5e5fe1f81518132df288bb9f2ac", "code": "財-01", "name": "一般費用核銷", "cond": "金額級距待定", "propose": "承辦人", "review": ["部門主管"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f81b49a47f7c6a706054b"]}, {"id": "4299b5e5fe1f817b8a86dc334420e2a0", "code": "財-02", "name": "專案費用核銷", "cond": "限已核定預算內；超出預算另案", "propose": "承辦人", "review": ["部門主管", "財務"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f81b49a47f7c6a706054b"]}, {"id": "4299b5e5fe1f816e9894d72bed6d6112", "code": "財-03", "name": "備貨資金動用", "cond": "授權額度待定", "propose": "PM", "review": ["採購", "財務", "總經理"], "approve": "CEO", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f816ba486e2d6341705b3"]}, {"id": "4299b5e5fe1f81469944d0d0bbac117a", "code": "財-04", "name": "客戶授信額度核定與調整", "cond": "額度級距待定", "propose": "業務", "review": ["部門主管", "財務"], "approve": "總經理", "inform": ["業務助理"], "status": "草案待定", "flows": ["4299b5e5fe1f81bc8428e05b0bd22cbd"]}, {"id": "4299b5e5fe1f81c5a97ed0c9f6fb8988", "code": "財-05", "name": "逾期應收展延或特殊處理", "cond": "逾期天數與金額級距待定", "propose": "業務", "review": ["部門主管", "財務"], "approve": "總經理", "inform": ["CEO"], "status": "草案待定", "flows": ["4299b5e5fe1f81c08524ccb8737881a7"]}, {"id": "4299b5e5fe1f8167b5eacb72f138c9fd", "code": "銷-01", "name": "低毛利報價核准", "cond": "毛利低於 15%", "propose": "業務", "review": [], "approve": "部門主管", "inform": [], "status": "草案待定", "flows": ["4299b5e5fe1f81efbe44f81ecb0ecf75"]}, {"id": "4299b5e5fe1f81afa3e3d3fa178b93e6", "code": "銷-02", "name": "特殊付款條件或帳期", "cond": "超出標準帳期者；標準待定", "propose": "業務", "review": ["部門主管", "財務"], "approve": "總經理", "inform": ["業務助理"], "status": "草案待定", "flows": ["4299b5e5fe1f81efbe44f81ecb0ecf75"]}, {"id": "4299b5e5fe1f816d9508d68ebf38b3c2", "code": "銷-03", "name": "交際費與關係深耕預算動用", "cond": "金額級距待定", "propose": "業務", "review": ["部門主管"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": []}, {"id": "4299b5e5fe1f81c6a980eb21f167d64e", "code": "採-01", "name": "採購下單（有訂單對應）", "cond": "金額級距待定", "propose": "採購", "review": ["部門主管"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f814186d5c2a08438f999"]}, {"id": "4299b5e5fe1f81aeb68cf7e6b1b79732", "code": "採-02", "name": "無訂單備貨下單", "cond": "須先取得 財-03 核准", "propose": "採購", "review": ["PM", "總經理"], "approve": "CEO", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f816ba486e2d6341705b3"]}, {"id": "4299b5e5fe1f81208f46e7e999361cf0", "code": "採-03", "name": "新供應商或同行貿易商建檔", "cond": "首次交易前", "propose": "採購", "review": ["部門主管", "財務"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f81f6a778e2143c814e51"]}, {"id": "4299b5e5fe1f81c8a7d9c672d892ee80", "code": "採-04", "name": "急單或高於標準成本採購", "cond": "價差門檻待定", "propose": "採購", "review": ["PM", "部門主管"], "approve": "總經理", "inform": ["財務"], "status": "草案待定", "flows": ["4299b5e5fe1f814186d5c2a08438f999"]}], "hub": "https://app.notion.com/p/4299b5e5fe1f8140ac4def026bdabf9f", "roles": [{"id": "4299b5e5fe1f81b79cc9d3bd03436c4a", "name": "一般業務", "color": "業務棕", "kind": "業務", "order": 1}, {"id": "4299b5e5fe1f81518c84d90480870d6f", "name": "海外業務", "color": "業務棕", "kind": "業務", "order": 2}, {"id": "4299b5e5fe1f81b8aed4e7c9a16a7e8f", "name": "國際商務開發", "color": "業務棕", "kind": "業務", "order": 3}, {"id": "4299b5e5fe1f8192aececd31548427d9", "name": "Inside Sales", "color": "業務棕", "kind": "業務", "order": 4}, {"id": "4299b5e5fe1f810db775c9e8729bb88b", "name": "業務主管", "color": "業務棕・加深", "kind": "業務", "order": 5}, {"id": "4299b5e5fe1f8118bb96eefd2a46f8a6", "name": "產品管理師 PM", "color": "PM藍", "kind": "PM", "order": 6}, {"id": "4299b5e5fe1f81f09d88c2272e2ced93", "name": "PM主管", "color": "PM藍・加深", "kind": "PM", "order": 7}, {"id": "4299b5e5fe1f81f89f10c3d53137790b", "name": "FAE 業務工程師", "color": "FAE灰", "kind": "FAE", "order": 8}, {"id": "4299b5e5fe1f81e98f62ed6aede740bf", "name": "出貨助理", "color": "內勤綠", "kind": "內勤", "order": 9}, {"id": "4299b5e5fe1f8145baa8e3cdefa2fe8b", "name": "採購+Sourcer", "color": "內勤綠", "kind": "內勤", "order": 10}, {"id": "4299b5e5fe1f810f8a42c6f0d7519bb0", "name": "倉儲管理+總務", "color": "內勤綠", "kind": "內勤", "order": 11}, {"id": "4299b5e5fe1f813cad75cfe66c3050d0", "name": "文書作業助理", "color": "內勤綠", "kind": "內勤", "order": 12}, {"id": "4299b5e5fe1f817f954fdebe94c05f2c", "name": "同行貿易商助理", "color": "內勤綠", "kind": "內勤", "order": 13}, {"id": "4299b5e5fe1f8109a458e3b119b9d0f9", "name": "財務", "color": "內勤綠", "kind": "內勤", "order": 14}, {"id": "4299b5e5fe1f81ffbd1be3d267082f8c", "name": "出納+主管助理", "color": "內勤綠", "kind": "內勤", "order": 15}, {"id": "4299b5e5fe1f81a3a25edd65a06896cf", "name": "MIS", "color": "內勤綠", "kind": "內勤", "order": 16}, {"id": "4299b5e5fe1f813289cbf00becc9e78c", "name": "人資", "color": "內勤綠", "kind": "內勤", "order": 17}, {"id": "4299b5e5fe1f8115b0cbcd2fd09e3a03", "name": "採購主管", "color": "內勤綠・加深", "kind": "內勤", "order": 18}, {"id": "4299b5e5fe1f818fa1d9fa3c9278c2b7", "name": "內勤主管", "color": "內勤綠・加深", "kind": "內勤", "order": 19}, {"id": "4299b5e5fe1f81bbb955c9aa205c0736", "name": "總經理", "color": "黑", "kind": "經營", "order": 20}, {"id": "4299b5e5fe1f81818e85e59deb0dab46", "name": "CEO", "color": "黑", "kind": "經營", "order": 21}, {"id": "4299b5e5fe1f816bb3ede0265f6d33b6", "name": "申請人", "color": "", "kind": "非職務", "order": 22}, {"id": "4299b5e5fe1f81f0b612e996cff53e68", "name": "客戶", "color": "", "kind": "非職務", "order": 23}, {"id": "4299b5e5fe1f81668064cc1b121bc06c", "name": "總公司", "color": "", "kind": "非職務", "order": 24}, {"id": "4299b5e5fe1f8178abd7e16b32846d33", "name": "外部顧問", "color": "", "kind": "非職務", "order": 25}], "people": [], "steps": [{"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "A", "name": "收到詢價", "type": "步驟", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "B", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "B", "name": "確認成本交期", "type": "步驟", "owner": ["4299b5e5fe1f8118bb96eefd2a46f8a6", "4299b5e5fe1f8145baa8e3cdefa2fe8b"], "notify": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "auth": [], "docs": [], "sys": [], "next": "D", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "D", "name": "毛利達 15%？", "type": "判斷點", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:F；否:E", "due": "", "note": "毛利低於 15% 一律要先取得主管核准才能報價"}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "E", "name": "主管核准？", "type": "判斷點", "owner": ["4299b5e5fe1f810db775c9e8729bb88b"], "notify": [], "auth": ["4299b5e5fe1f8167b5eacb72f138c9fd"], "docs": [], "sys": [], "next": "是:F；否:X", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "F", "name": "提出報價", "type": "步驟", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "G", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "G", "name": "客戶接受？", "type": "判斷點", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:H；否:R", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "H", "name": "通知入單", "type": "完成", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": ["4299b5e5fe1f81e98f62ed6aede740bf"], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": "接續 銷-P08 入單／改單"}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "R", "name": "重新試算", "type": "補正返回", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "調整後返回檢查:D", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81efbe44f81ecb0ecf75", "key": "X", "name": "回覆無法承接", "type": "退回", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": ""}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "A", "name": "提出申請", "type": "步驟", "owner": ["4299b5e5fe1f816bb3ede0265f6d33b6"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "B", "due": "", "note": ""}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "B", "name": "提供七項資料", "type": "步驟", "owner": ["4299b5e5fe1f813289cbf00becc9e78c"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "C", "due": "", "note": "中英文姓名、職務名稱、市話分機、手機、Email、Line／WeChat（如需要）、大頭照電子檔"}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "C", "name": "資料齊全？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:D；否:N", "due": "", "note": ""}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "D", "name": "設計名片", "type": "步驟", "owner": ["4299b5e5fe1f810f8a42c6f0d7519bb0"], "notify": [], "auth": [], "docs": [], "sys": ["Canva"], "next": "E", "due": "", "note": ""}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "E", "name": "本人確認無誤？", "type": "判斷點", "owner": ["4299b5e5fe1f816bb3ede0265f6d33b6"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:F；否:M", "due": "", "note": "以 PDF 與 JPG 檔請申請人確認"}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "F", "name": "送印完成", "type": "完成", "owner": ["4299b5e5fe1f810f8a42c6f0d7519bb0"], "notify": ["4299b5e5fe1f816bb3ede0265f6d33b6"], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": "藍格印刷；象牙卡雙面 240g；出血尺寸 9.2×5.6cm；5 盒；填寫統編後宅配"}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "N", "name": "通知補件", "type": "補正返回", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "補件後返回檢查:C", "due": "", "note": ""}, {"flow": "4299b5e5fe1f8103bfa3f0d19d5645e9", "key": "M", "name": "修改設計", "type": "補正返回", "owner": ["4299b5e5fe1f810f8a42c6f0d7519bb0"], "notify": [], "auth": [], "docs": [], "sys": ["Canva"], "next": "修改後返回確認:E", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "A", "name": "提出費用申請", "type": "步驟", "owner": ["4299b5e5fe1f816bb3ede0265f6d33b6"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "B", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "B", "name": "憑證真實？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:C；否:X", "due": "", "note": "發票格式與統編正確；附第三方證明；資產報廢或天災須於 30 天內向國稅局報備"}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "C", "name": "與本業相關？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:D；否:X", "due": "", "note": "須與公司本業業務有關；家用支出不可報"}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "D", "name": "金額合理？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:E；否:X", "due": "", "note": "旅費、捐贈、交際、員工福利、伙食、佣金、呆帳、折舊有認列上限；關係人交易不得高於行情"}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "E", "name": "送核決後核銷", "type": "完成", "owner": [], "notify": [], "auth": ["4299b5e5fe1f81518132df288bb9f2ac", "4299b5e5fe1f817b8a86dc334420e2a0"], "docs": [], "sys": [], "next": "", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81b49a47f7c6a706054b", "key": "X", "name": "退回補正", "type": "退回", "owner": [], "notify": ["4299b5e5fe1f816bb3ede0265f6d33b6"], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": ""}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "A", "name": "確認測試需求", "type": "步驟", "owner": [], "notify": [], "auth": [], "docs": ["4299b5e5fe1f811c8b88f872f78d0121"], "sys": [], "next": "B", "due": "", "note": ""}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "B", "name": "收集五項資料", "type": "步驟", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "C", "due": "", "note": "客戶公司名與入場日期；測試品品名與數量；是否有測試線；是否需要啟動基板；入廠人員的公司名、姓名、車號"}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "C", "name": "資料齊全？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:D；否:N", "due": "", "note": ""}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "D", "name": "送出申請", "type": "步驟", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "E", "due": "", "note": ""}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "E", "name": "依入場日期到場", "type": "完成", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": "TDK 提供一顆 12V 電瓶，其他電壓須自備"}, {"flow": "4299b5e5fe1f812082b9dae52c480d42", "key": "N", "name": "請客戶補資料", "type": "補正返回", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "補齊後返回檢查:C", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81fc8cfefdec4b1ba5b7", "key": "A", "name": "進入帳單管理", "type": "步驟", "owner": ["4299b5e5fe1f81a3a25edd65a06896cf"], "notify": [], "auth": [], "docs": [], "sys": ["Google 管理後台"], "next": "B", "due": "", "note": "Google 管理後台 → 帳單管理"}, {"flow": "4299b5e5fe1f81fc8cfefdec4b1ba5b7", "key": "B", "name": "下載各月月結單", "type": "步驟", "owner": ["4299b5e5fe1f81a3a25edd65a06896cf"], "notify": [], "auth": [], "docs": [], "sys": ["Google 管理後台"], "next": "C", "due": "", "note": "每個月各下載一份 PDF"}, {"flow": "4299b5e5fe1f81fc8cfefdec4b1ba5b7", "key": "C", "name": "合併十二個月", "type": "步驟", "owner": ["4299b5e5fe1f81a3a25edd65a06896cf"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "D", "due": "", "note": ""}, {"flow": "4299b5e5fe1f81fc8cfefdec4b1ba5b7", "key": "D", "name": "列印月結單", "type": "完成", "owner": ["4299b5e5fe1f81a3a25edd65a06896cf"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": ""}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "A", "name": "研究市場法規", "type": "步驟", "owner": ["4299b5e5fe1f81668064cc1b121bc06c", "4299b5e5fe1f8178abd7e16b32846d33"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "B", "due": "", "note": "外資持股上限、稅制、員工制度"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "B", "name": "確認合資結構", "type": "步驟", "owner": ["4299b5e5fe1f81668064cc1b121bc06c"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "C", "due": "", "note": "股權比例、出資金額、法人代表"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "C", "name": "備文件委任代理", "type": "步驟", "owner": ["4299b5e5fe1f81668064cc1b121bc06c"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "D", "due": "", "note": "營業執照、章程、董事決議、護照影本，須翻譯並公證"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "D", "name": "申請投資與企業登記", "type": "步驟", "owner": ["4299b5e5fe1f8178abd7e16b32846d33"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "E", "due": "", "note": "越南為投資登記證（IRC）與企業登記證（ERC）"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "E", "name": "稅號印章開戶", "type": "步驟", "owner": ["4299b5e5fe1f8178abd7e16b32846d33"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "F", "due": "", "note": ""}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "F", "name": "匯入資金", "type": "步驟", "owner": ["4299b5e5fe1f8109a458e3b119b9d0f9"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "G", "due": "", "note": "依出資比例由外匯帳戶匯入"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "G", "name": "取得營業許可？", "type": "判斷點", "owner": [], "notify": [], "auth": [], "docs": [], "sys": [], "next": "是:H；否:J", "due": "", "note": "完成所有登記程序後才可開立發票與營運"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "H", "name": "招募與導入制度", "type": "步驟", "owner": ["4299b5e5fe1f813289cbf00becc9e78c", "4299b5e5fe1f8109a458e3b119b9d0f9", "4299b5e5fe1f81a3a25edd65a06896cf"], "notify": [], "auth": [], "docs": ["4299b5e5fe1f81bcb9ebe8c3e80c580e"], "sys": ["SAP BYD", "Salesforce"], "next": "I", "due": "", "note": "薪資獎金與報銷規範、系統設置、簽章與開票授權"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "I", "name": "開始銷售", "type": "完成", "owner": ["4299b5e5fe1f81b79cc9d3bd03436c4a"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "", "due": "", "note": "同時設定月營收、毛利率、客戶開發數等指標"}, {"flow": "4299b5e5fe1f815790ecc11c4b7b2ad2", "key": "J", "name": "補正登記程序", "type": "補正返回", "owner": ["4299b5e5fe1f8178abd7e16b32846d33"], "notify": [], "auth": [], "docs": [], "sys": [], "next": "補正後返回確認:G", "due": "", "note": ""}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+<script>
+/* ===== CORE (no DOM) ===== */
+var CYCLES = ["1 人", "2 財", "3 品", "4 廠", "5 採", "6 庫", "7 銷", "8 客", "9 數／治"];
+
+function hex32(u) {
+  var m = String(u || "").replace(/-/g, "").match(/[0-9a-f]{32}/i);
+  return m ? m[0].toLowerCase() : "";
+}
+function arr(v) {
+  if (Array.isArray(v)) return v;
+  if (v == null || v === "") return [];
+  if (typeof v === "string") {
+    var s = v.trim();
+    if (s.charAt(0) === "[") { try { var a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    return s ? [s] : [];
+  }
+  return [];
+}
+function rel(v) { return arr(v).map(hex32).filter(Boolean); }
+function str(v) { return v == null ? "" : String(v).trim(); }
+function normKey(k) { return str(k).toUpperCase(); }
+
+function parseNext(s) {
+  var out = [];
+  str(s).split(/[;；\n]+/).forEach(function (part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(.*)[:：]\s*([A-Za-z0-9_]+)$/);
+    if (m) out.push({ label: m[1].trim(), to: normKey(m[2]) });
+    else out.push({ label: "", to: normKey(part) });
+  });
+  return out;
+}
+
+function textWidth(s, size) {
+  var w = 0;
+  for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? size : size * 0.58;
+  return w;
+}
+
+function layoutFlow(steps) {
+  var g = new dagre.graphlib.Graph({ multigraph: true });
+  g.setGraph({ rankdir: "TB", nodesep: 40, ranksep: 46, marginx: 16, marginy: 16 });
+  g.setDefaultEdgeLabel(function () { return {}; });
+  var byKey = {}, warnings = [];
+  steps.forEach(function (st) {
+    var k = normKey(st.key);
+    if (!k) { warnings.push("「" + st.name + "」沒有填代號"); return; }
+    if (byKey[k]) { warnings.push("代號 " + k + " 重複"); return; }
+    byKey[k] = st;
+    var tw = textWidth(st.name, 18);
+    var isD = st.type === "判斷點";
+    g.setNode(k, { width: Math.max(isD ? 176 : 124, tw + (isD ? 88 : 38)), height: isD ? 96 : 60 });
+  });
+  var n = 0;
+  Object.keys(byKey).forEach(function (k) {
+    parseNext(byKey[k].next).forEach(function (e) {
+      if (!byKey[e.to]) { warnings.push("「" + byKey[k].name + "」的下一步指到不存在的代號 " + e.to); return; }
+      var lw = e.label ? textWidth(e.label, 16) + 16 : 0;
+      g.setEdge(k, e.to, { label: e.label, width: lw, height: e.label ? 26 : 0, labelpos: "c" }, "e" + (n++));
+    });
+  });
+  dagre.layout(g);
+  var nodes = g.nodes().map(function (k) {
+    var nd = g.node(k);
+    return { key: k, x: nd.x, y: nd.y, w: nd.width, h: nd.height, step: byKey[k] };
+  });
+  var edges = g.edges().map(function (e) {
+    var ed = g.edge(e);
+    return { points: ed.points, label: ed.label || "", lx: ed.x, ly: ed.y, lw: ed.width };
+  });
+  var gr = g.graph();
+  return { nodes: nodes, edges: edges, width: gr.width || 0, height: gr.height || 0, warnings: warnings };
+}
+
+function fromLive(r) {
+  var flows = r.flows.filter(function (x) { return str(x["流程編號"]); }).map(function (x) {
+    return { id: hex32(x.url), code: str(x["流程編號"]), name: str(x["流程名稱"]), cycle: str(x["所屬循環"]),
+      owner: rel(x["主責職務"])[0] || "", co: rel(x["協辦職務"]), status: str(x["狀態"]), docs: rel(x["相關文件"]), note: str(x["備註"]) };
+  });
+  var docs = r.docs.map(function (x) {
+    return { id: hex32(x.url), name: str(x["文件名稱"]), no: str(x["文件編號"]), ver: str(x["版本"]),
+      type: str(x["文件類型"]), cycle: str(x["所屬循環"]), status: str(x["狀態"]), link: str(x["文件連結"]) };
+  });
+  var auth = r.auth.map(function (x) {
+    return { id: hex32(x.url), code: str(x["事項編號"]), name: str(x["事項"]), cond: str(x["條件／金額級距"]),
+      propose: str(x["提"]), review: arr(x["審"]), approve: str(x["核"]), inform: arr(x["知"]),
+      status: str(x["狀態"]), flows: rel(x["相關流程"]) };
+  });
+  var steps = r.steps.map(function (x) {
+    return { flow: rel(x["所屬流程"])[0] || "", key: str(x["代號"]), name: str(x["步驟"]), type: str(x["類型"]) || "步驟",
+      owner: rel(x["負責職務"]), notify: rel(x["通知職務"]), auth: rel(x["權責事項"]), docs: rel(x["相關文件"]),
+      sys: arr(x["使用系統"]), next: str(x["下一步"]), due: str(x["時限"]), note: str(x["注意事項"]) };
+  }).filter(function (s) { return s.flow && s.name; });
+  return { flows: flows, docs: docs, auth: auth, steps: steps };
+}
+/* ===== END CORE ===== */
+
+(function () {
+  if (typeof document === "undefined") return;
+  var SNAP = JSON.parse(document.getElementById("snapshot").textContent);
+  var DATA = SNAP, sel = null, selCycle = null, selRole = null, view = "flows", pinned = null, hideT = null, cardFor = null, whoFor = null;
+  var mcp = null, busy = false;
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function safeUrl(u) { u = str(u); return /^https:\/\//.test(u) ? u : ""; }
+  function link(text, url, cls) { var u = safeUrl(url); if (!u) return el("span", cls, text); var a = el("a", cls, text); a.href = u; a.target = "_blank"; a.rel = "noopener"; return a; }
+  function notionUrl(id) { return id ? "https://app.notion.com/p/" + id : ""; }
+  function byId(list) { var m = {}; (list || []).forEach(function (x) { m[x.id] = x; }); return m; }
+  function stepsOf(fid) { return DATA.steps.filter(function (s) { return s.flow === fid; }); }
+  function cyc(c) { return str(c).replace(/^\d+\s*/, ""); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  /* tag styles carry one fixed meaning each: next = 待處理, now = 目前／進行中, done = 已完成, line = 一般分類 */
+  var DONE = ["已公告", "已核定", "已更新公告"], NOW = ["撰寫中", "主管審核", "草稿", "審核中", "主責審核"];
+  function statusTag(s) { s = str(s) || "未填"; return el("span", "tag " + (DONE.indexOf(s) >= 0 ? "done" : NOW.indexOf(s) >= 0 ? "now" : "next"), s); }
+  function secHead(n, zh, en) { var h = el("div", "sec"); h.appendChild(el("span", "num", pad2(n))); h.appendChild(el("h2", null, zh)); h.appendChild(el("span", "en", en)); return h; }
+  function table(heads) {
+    var t = el("table"), th = el("thead"), tr = el("tr");
+    heads.forEach(function (h) { tr.appendChild(el("th", null, h)); });
+    th.appendChild(tr); t.appendChild(th); var tb = el("tbody"); t.appendChild(tb);
+    var w = el("div", "scroll"); w.appendChild(t); return { wrap: w, body: tb };
+  }
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, lastFloat = 0, whoT = null, animFlow = null;
+  function popIn(e, origin) {
+    var warm = Date.now() - lastFloat < 400; lastFloat = Date.now();
+    if (warm || !e.animate) return;
+    e.style.transformOrigin = origin;
+    e.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 140, easing: "cubic-bezier(.23,1,.32,1)" });
+  }
+  function docNo(d) { return d.no ? d.no + (d.ver ? "-" + d.ver : "") : "未編號"; }
+  function routeText(a) { var p = ["提 " + (a.propose || "待定")]; if (a.review.length) p.push("審 " + a.review.join("、")); p.push("核 " + (a.approve || "待定")); return p.join(" → "); }
+
+  /* ---------- roles ---------- */
+  /* colors follow the role families of the KPI scoring sheet; a manager takes the darker shade of the family it leads */
+  var PALETTE = { "業務棕": "#997450", "業務棕・加深": "#6B5138", "PM藍": "#2F6595", "PM藍・加深": "#214768",
+    "內勤綠": "#67812F", "內勤綠・加深": "#485A21", "FAE灰": "#868484", "深灰": "#555353", "黑": "#231F20" };
+  var KINDS = ["業務", "PM", "FAE", "內勤", "經營"], COMPANIES = ["WH", "UL", "HK"];
+  function role(id) { return (DATA.roles || []).filter(function (r) { return r.id === id; })[0]; }
+  function roleName(id) { var r = role(id); return r ? r.name : ""; }
+  function names(ids) { return ids.map(roleName).filter(Boolean); }
+  function paint(e, r) {
+    var hex = r && PALETTE[r.color]; if (!hex) { e.classList.add("line"); return; }
+    var a = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+    e.classList.add("role"); e.style.background = hex; e.style.borderColor = hex;
+    var lin = function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    var L = 0.2126 * lin(a) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    e.style.color = 1.05 / (L + 0.05) >= (L + 0.05) / 0.0603 ? "#FFFFFF" : "#1A1A1A";
+  }
+  function holders(r) { var by = {}; (DATA.people || []).forEach(function (p) { if (!p.left && p.roles.indexOf(r.id) >= 0) (by[p.company] = by[p.company] || []).push(p); }); return by; }
+  function roleTag(id) {
+    var r = role(id); if (!r) return el("span", "none", "尚未填寫");
+    var t = el("span", "tag", r.name); paint(t, r);
+    if (r.kind === "非職務") return t;
+    t.tabIndex = 0; t.classList.add("haswho"); t.setAttribute("aria-label", r.name + "，查看目前擔任的人員");
+    t.addEventListener("pointerenter", function (ev) {
+      clearTimeout(whoT); if (ev.pointerType !== "mouse") return;
+      if (Date.now() - lastFloat < 400) showWho(t, r); else whoT = setTimeout(function () { showWho(t, r); }, 140);
+    });
+    t.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") hideWho(); });
+    t.addEventListener("focus", function () { showWho(t, r); });
+    t.addEventListener("blur", hideWho);
+    t.addEventListener("click", function (ev) { ev.stopPropagation(); showWho(t, r); });
+    return t;
+  }
+  function roleTags(ids) { var l = ids.filter(role); if (!l.length) return el("span", "none", "尚未填寫"); var w = el("span", "chips"); l.forEach(function (x) { w.appendChild(roleTag(x)); }); return w; }
+  function showWho(t, r) {
+    var w = $("who"); w.textContent = "";
+    var h = el("div", "whead"); h.appendChild(el("strong", null, r.name)); h.appendChild(el("span", null, "目前擔任")); w.appendChild(h);
+    var by = holders(r), list = COMPANIES.slice();
+    Object.keys(by).forEach(function (c) { if (list.indexOf(c) < 0) list.push(c); });
+    list.forEach(function (c) {
+      var row = el("div", "wrow"); row.appendChild(el("b", null, c)); var v = el("div");
+      if (!by[c] || !by[c].length) v.appendChild(el("span", "none", "尚未登錄"));
+      else by[c].forEach(function (p) { var l = el("div", "wp"); l.appendChild(el("span", null, p.name)); if (p.email) l.appendChild(el("span", "mail", p.email)); v.appendChild(l); });
+      row.appendChild(v); w.appendChild(row);
+    });
+    var was = !w.hidden && whoFor === t; w.hidden = false; whoFor = t; placeWho();
+    if (!was) popIn(w, w.dataset.side === "top" ? "left bottom" : "left top");
+  }
+  function placeWho() {
+    var w = $("who"); if (w.hidden || !whoFor) return;
+    var b = whoFor.getBoundingClientRect(), ww = w.offsetWidth, wh = w.offsetHeight, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    var top = b.bottom + 8; w.dataset.side = "bottom"; if (top + wh > vh - 8 && b.top - wh - 8 > 8) { top = b.top - wh - 8; w.dataset.side = "top"; }
+    w.style.left = Math.min(Math.max(12, b.left), vw - ww - 12) + "px"; w.style.top = Math.max(8, top) + "px";
+  }
+  function hideWho() { clearTimeout(whoT); if (!$("who").hidden) lastFloat = Date.now(); $("who").hidden = true; whoFor = null; }
+  /* how a role relates to a flow: "own" = 主責, "part" = 協辦或在步驟中負責／被通知 */
+  function relation(f, id) {
+    if (f.owner === id) return "own";
+    if ((f.co || []).indexOf(id) >= 0) return "part";
+    return stepsOf(f.id).some(function (s) { return s.owner.indexOf(id) >= 0 || s.notify.indexOf(id) >= 0; }) ? "part" : "";
+  }
+
+  /* ---------- 01 pick a flow ---------- */
+  function renderPicker() {
+    var box = $("picker"); box.textContent = "";
+    box.appendChild(secHead(1, "選擇流程", "SELECT A FLOW"));
+    box.appendChild(el("p", "lead", "先選循環或職務，再點一條流程。"));
+    var r1 = el("div", "pathrow"); r1.appendChild(el("span", "plabel", "依循環"));
+    var cy = el("div", "cycles");
+    CYCLES.forEach(function (c) {
+      var on = !selRole && c === selCycle, b = el("button", "tag " + (on ? "now" : "line"), cyc(c));
+      b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", function () { selCycle = c; selRole = null; closeCard(true); renderPicker(); });
+      cy.appendChild(b);
+    });
+    r1.appendChild(cy); box.appendChild(r1);
+    /* one line per kind of role: same family (same color, manager darker) stays together */
+    var jobs = (DATA.roles || []).filter(function (r) { return r.kind !== "非職務"; }).sort(function (a, b) { return a.order - b.order; });
+    var kinds = KINDS.slice(); jobs.forEach(function (r) { if (kinds.indexOf(r.kind) < 0) kinds.push(r.kind); });
+    var first = true;
+    kinds.forEach(function (k) {
+      var grp = jobs.filter(function (r) { return r.kind === k; }); if (!grp.length) return;
+      var row = el("div", "pathrow"); row.appendChild(el("span", "plabel", first ? "依職務" : "")); first = false;
+      var rl = el("div", "cycles");
+      grp.forEach(function (ro) {
+        var on = selRole === ro.id, b = el("button", "tag" + (on ? " picked" : ""), ro.name); paint(b, ro);
+        b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.addEventListener("click", function () { selRole = ro.id; closeCard(true); renderPicker(); });
+        rl.appendChild(b);
+      });
+      row.appendChild(rl); box.appendChild(row);
+    });
+    if (!jobs.length) box.appendChild(el("p", "note", "尚未在 Notion 建立職務。"));
+
+    var fl, t;
+    if (selRole) {
+      fl = DATA.flows.map(function (f) { return { f: f, rel: relation(f, selRole) }; }).filter(function (x) { return x.rel; })
+        .sort(function (a, b) { return (a.rel === "own" ? 0 : 1) - (b.rel === "own" ? 0 : 1) || a.f.code.localeCompare(b.f.code); });
+      var own = fl.filter(function (x) { return x.rel === "own"; }).length;
+      box.appendChild(el("p", "note", "「" + roleName(selRole) + "」主責 " + own + " 條、參與 " + (fl.length - own) + " 條。主責的排在前面。"));
+      t = table(["編號", "流程", "這個職務的角色", "狀態"]);
+    } else {
+      fl = DATA.flows.filter(function (f) { return f.cycle === selCycle; }).sort(function (a, b) { return a.code.localeCompare(b.code); }).map(function (f) { return { f: f, rel: "" }; });
+      box.appendChild(el("p", "note", "「" + cyc(selCycle) + "」循環的流程，共 " + fl.length + " 條。"));
+      t = table(["編號", "流程", "主責", "狀態"]);
+    }
+    if (!fl.length) { box.appendChild(el("p", "note", "這裡還沒有流程。")); return; }
+    fl.forEach(function (x) {
+      var f = x.f, has = stepsOf(f.id).length > 0, r = el("tr", "pick" + (f.id === sel ? " on" : ""));
+      r.appendChild(el("td", "code", f.code));
+      var c = el("td"), b = el("button", "rowbtn", f.name); b.type = "button"; b.id = "f-" + f.id; c.appendChild(b); r.appendChild(c);
+      var oc = el("td");
+      if (!selRole) oc.appendChild(roleTag(f.owner));
+      else if (x.rel === "own") oc.appendChild(el("strong", null, "主責"));
+      else { var w = el("span", "partcell"); w.appendChild(el("span", "none", "參與，主責是")); w.appendChild(roleTag(f.owner)); oc.appendChild(w); }
+      r.appendChild(oc);
+      var s = el("td"); s.appendChild(has ? statusTag(f.status) : el("span", "tag next", "待建立")); r.appendChild(s);
+      r.addEventListener("click", function () {
+        sel = f.id; animFlow = f.id; try { localStorage.setItem("wh-flow", f.id); } catch (e) {}
+        closeCard(true); renderPicker(); renderFlow();
+        var tgt = $("flowMain"); if (tgt.scrollIntoView) tgt.scrollIntoView({ block: "start" });
+      });
+      t.body.appendChild(r);
+    });
+    box.appendChild(t.wrap);
+  }
+
+  /* ---------- 02–05 the selected flow ---------- */
+  function renderFlow() {
+    var main = $("flowMain"); main.textContent = "";
+    var f = DATA.flows.filter(function (x) { return x.id === sel; })[0];
+    main.appendChild(secHead(2, "流程圖", "FLOW CHART"));
+    if (!f) { main.appendChild(el("p", "lead", "請先在上方選一條流程。")); return; }
+    var docs = byId(DATA.docs), steps = stepsOf(f.id);
+    var ttl = el("div", "flowttl"); ttl.appendChild(el("h3", null, f.name)); ttl.appendChild(el("span", "code", cyc(f.cycle) + " 循環 · " + f.code)); main.appendChild(ttl);
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "mlabel", "主責")); meta.appendChild(roleTag(f.owner));
+    meta.appendChild(el("span", "mlabel", "狀態")); meta.appendChild(statusTag(f.status));
+    meta.appendChild(link("在 Notion 開啟", notionUrl(f.id), "nlink"));
+    main.appendChild(meta);
+
+    if (!steps.length) {
+      main.appendChild(el("p", "lead", "這條流程還沒有步驟資料。在 Notion 的「流程步驟」資料庫新增列，並在「所屬流程」選這條流程，這裡就會出現流程圖。"));
+      if (f.note) main.appendChild(el("p", "note", "備註：" + f.note));
+      var bw = el("p"); bw.appendChild(link("開啟「流程步驟」資料庫", SNAP.stepsDb, "btn")); main.appendChild(bw);
+    } else {
+      main.appendChild(el("p", "note", "點方塊看誰負責、要通知誰。"));
+      var wrap = el("div", "stage"); main.appendChild(wrap);
+      drawDiagram(wrap, steps, f);
+      var lg = el("div", "legend");
+      [["step", "步驟"], ["dec", "判斷點"], ["done", "完成／補正後返回"], ["stop", "退回／不受理"]].forEach(function (x) {
+        var i = el("span", "lg"); i.appendChild(el("i", "sw " + x[0])); i.appendChild(document.createTextNode(x[1])); lg.appendChild(i);
+      });
+      main.appendChild(lg);
+    }
+
+    var dIds = {}; f.docs.forEach(function (d) { dIds[d] = 1; }); steps.forEach(function (s) { s.docs.forEach(function (d) { dIds[d] = 1; }); });
+    var dl = Object.keys(dIds).map(function (d) { return docs[d]; }).filter(Boolean);
+    main.appendChild(secHead(3, "相關文件", "DOCUMENTS"));
+    if (!dl.length) main.appendChild(el("p", "lead", "這條流程還沒有連結文件。"));
+    else { var td = table(["編號", "文件名稱", "類型", "狀態"]); dl.forEach(function (d) { td.body.appendChild(docRow(d, false)); }); main.appendChild(td.wrap); }
+
+  }
+  function docRow(d, withCycle) {
+    var r = el("tr");
+    r.appendChild(el("td", "code", docNo(d)));
+    var c = el("td"); c.appendChild(link(d.name, d.link || notionUrl(d.id))); r.appendChild(c);
+    r.appendChild(el("td", null, withCycle ? [d.type, cyc(d.cycle)].filter(Boolean).join(" · ") : d.type));
+    var s = el("td"); s.appendChild(statusTag(d.status)); r.appendChild(s);
+    return r;
+  }
+
+  /* ---------- diagram ---------- */
+  function pathFrom(pts) {
+    var d = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
+    if (pts.length === 2) return d + " L" + pts[1].x.toFixed(1) + "," + pts[1].y.toFixed(1);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      if (i === pts.length - 2) { mx = pts[i + 1].x; my = pts[i + 1].y; }
+      d += " Q" + pts[i].x.toFixed(1) + "," + pts[i].y.toFixed(1) + " " + mx.toFixed(1) + "," + my.toFixed(1);
+    }
+    return d;
+  }
+  function drawDiagram(wrap, steps, flow) {
+    var L;
+    try { L = layoutFlow(steps); } catch (e) { wrap.appendChild(el("p", "note", "流程圖無法繪製，請檢查「下一步」欄位的寫法。")); return; }
+    var svg = sv("svg", { viewBox: "0 0 " + Math.ceil(L.width) + " " + Math.ceil(L.height), width: Math.ceil(L.width), height: Math.ceil(L.height), role: "group", "aria-label": flow.name + " 流程圖" });
+    var defs = sv("defs", {}), mk = sv("marker", { id: "arr", viewBox: "0 0 10 10", refX: "8.5", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+    mk.appendChild(sv("path", { d: "M1,1 L9,5 L1,9", class: "arrhead" })); defs.appendChild(mk); svg.appendChild(defs);
+    var enter = animFlow === flow.id; animFlow = null;
+    var eg = sv("g", { class: "edges" + (enter ? " in" : "") }); if (enter) eg.style.animationDelay = "120ms"; svg.appendChild(eg);
+    var ys = L.nodes.map(function (n) { return Math.round(n.y); }).filter(function (y, i, a) { return a.indexOf(y) === i; }).sort(function (a, b) { return a - b; });
+    L.edges.forEach(function (e) { eg.appendChild(sv("path", { d: pathFrom(e.points), class: "edge", "marker-end": "url(#arr)" })); });
+    L.edges.forEach(function (e) {
+      if (!e.label) return;
+      var w = e.lw, g = sv("g", {});
+      g.appendChild(sv("rect", { x: e.lx - w / 2, y: e.ly - 13, width: w, height: 26, class: "elbg" }));
+      var t = sv("text", { x: e.lx, y: e.ly, class: "eltext" }); t.textContent = e.label; g.appendChild(t); eg.appendChild(g);
+    });
+    L.nodes.forEach(function (n) {
+      var st = n.step, kind = st.type === "判斷點" ? "dec" : st.type === "退回" ? "stop" : (st.type === "完成" || st.type === "補正返回") ? "done" : "step";
+      var g = sv("g", { class: "node " + kind, tabindex: "0", role: "button", "aria-label": st.name + "，負責：" + (names(st.owner).join("、") || "尚未填寫") });
+      if (kind === "dec") {
+        var hw = n.w / 2, hh = n.h / 2;
+        g.appendChild(sv("polygon", { points: [n.x - hw, n.y, n.x, n.y - hh, n.x + hw, n.y, n.x, n.y + hh].join(" "), class: "shape" }));
+      } else g.appendChild(sv("rect", { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: 12, class: "shape" }));
+      var t = sv("text", { x: n.x, y: n.y, class: "ntext" }); t.textContent = st.name; g.appendChild(t);
+      if (enter) { g.classList.add("in"); g.style.animationDelay = Math.min(ys.indexOf(Math.round(n.y)) * 35, 280) + "ms"; g.addEventListener("animationend", function () { g.classList.remove("in"); g.style.animationDelay = ""; }, { once: true }); }
+      g.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse" && !pinned) openCard(g, st); });
+      g.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse" && !pinned) scheduleClose(); });
+      g.addEventListener("focus", function () { if (!pinned) openCard(g, st); });
+      g.addEventListener("blur", function () { if (!pinned) scheduleClose(); });
+      g.addEventListener("click", function (ev) { ev.stopPropagation(); if (pinned === g) { closeCard(true); } else { openCard(g, st); pinned = g; g.classList.add("pin"); $("card").classList.add("pinned"); } });
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); g.dispatchEvent(new MouseEvent("click")); } });
+      svg.appendChild(g);
+    });
+    wrap.appendChild(svg);
+    if (L.width > wrap.clientWidth) { svg.style.margin = "0"; wrap.appendChild(el("p", "note", "流程較寬，可左右捲動查看。")); }
+    L.warnings.forEach(function (w) { wrap.appendChild(el("p", "note", "資料待修正：" + w)); });
+  }
+
+  /* ---------- step card ---------- */
+  function row(card, label, node) { var r = el("div", "crow"); r.appendChild(el("span", "clabel", label)); var v = el("div", "cval"); v.appendChild(node); r.appendChild(v); card.appendChild(r); }
+  function openCard(g, st) {
+    clearTimeout(hideT);
+    if (pinned && pinned !== g) closeCard(true);
+    var card = $("card"); card.textContent = ""; card.classList.remove("pinned");
+    var auth = byId(DATA.auth), docs = byId(DATA.docs);
+    var head = el("div", "chead"); head.appendChild(el("strong", null, st.name)); head.appendChild(el("span", "ctype", st.type)); card.appendChild(head);
+    row(card, "負責", roleTags(st.owner));
+    row(card, "同步通知", roleTags(st.notify));
+    st.auth.map(function (a) { return auth[a]; }).filter(Boolean).forEach(function (a) {
+      var box = el("div");
+      var t = el("div", "atitle"); t.appendChild(link(a.code + " " + a.name, notionUrl(a.id))); if (DONE.indexOf(a.status) < 0) t.appendChild(statusTag(a.status)); box.appendChild(t);
+      if (a.cond) box.appendChild(el("div", "sub", "條件：" + a.cond));
+      box.appendChild(el("div", null, routeText(a)));
+      box.appendChild(el("div", "sub", "知會：" + (a.inform.join("、") || "—")));
+      row(card, "核准權責", box);
+    });
+    if (st.sys.length) row(card, "使用系統", el("span", null, st.sys.join("、")));
+    if (st.due) row(card, "時限", el("span", null, st.due));
+    if (st.note) row(card, "注意事項", el("span", null, st.note));
+    var dl = st.docs.map(function (d) { return docs[d]; }).filter(Boolean);
+    if (dl.length) { var ul = el("ul", "cdocs"); dl.forEach(function (d) { var li = el("li"); li.appendChild(link(d.name, d.link || notionUrl(d.id))); ul.appendChild(li); }); row(card, "相關文件", ul); }
+    var was = !card.hidden && cardFor === g; card.hidden = false; cardFor = g; placeCard();
+    if (!was) popIn(card, card.dataset.side === "left" ? "right center" : card.dataset.side === "below" ? "center top" : "left center");
+  }
+  function placeCard() {
+    var card = $("card"); if (card.hidden || !cardFor) return;
+    var r = cardFor.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    /* top-to-bottom chart: open the card beside the box so it does not cover the next step */
+    var left = r.right + 14, side = "right", top = Math.min(Math.max(8, r.top + r.height / 2 - ch / 2), vh - ch - 8);
+    if (left + cw > vw - 12) { left = r.left - cw - 14; side = "left"; }
+    if (left < 12) { left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12); side = "below"; top = r.bottom + 12; }
+    card.dataset.side = side;
+    card.style.left = left + "px"; card.style.top = Math.max(8, top) + "px";
+  }
+  function scheduleClose() { clearTimeout(hideT); hideT = setTimeout(function () { closeCard(false); }, 220); }
+  function closeCard(force) { if (pinned && !force) return; if (pinned) pinned.classList.remove("pin"); pinned = null; var c = $("card"); if (!c.hidden) lastFloat = Date.now(); c.hidden = true; c.classList.remove("pinned"); cardFor = null; }
+
+  /* ---------- documents ---------- */
+  function renderDocs() {
+    var box = $("docsMain"); box.textContent = "";
+    box.appendChild(secHead(1, "文件規範總表", "REGISTER"));
+    box.appendChild(el("p", "lead", "所有辦法、規則、表單與範本。點文件名稱開啟原文。"));
+    var t = table(["編號", "文件名稱", "類型 · 循環", "狀態"]);
+    DATA.docs.slice().sort(function (a, b) { return (a.no ? 0 : 1) - (b.no ? 0 : 1) || a.no.localeCompare(b.no) || a.cycle.localeCompare(b.cycle); }).forEach(function (d) { t.body.appendChild(docRow(d, true)); });
+    box.appendChild(t.wrap);
+  }
+  function route() {
+    view = location.hash === "#docs" ? "docs" : "flows";
+    $("viewFlows").hidden = view !== "flows"; $("viewDocs").hidden = view !== "docs";
+    $("tabFlows").classList.toggle("on", view === "flows"); $("tabDocs").classList.toggle("on", view === "docs");
+    [["tabFlows", "flows"], ["tabDocs", "docs"]].forEach(function (x) { if (view === x[1]) $(x[0]).setAttribute("aria-current", "page"); else $(x[0]).removeAttribute("aria-current"); });
+    closeCard(true); hideWho();
+  }
+  function renderAll() {
+    var cur = DATA.flows.filter(function (f) { return f.id === sel; })[0];
+    if (!cur) { cur = DATA.flows.filter(function (f) { return stepsOf(f.id).length; }).sort(function (a, b) { return a.code.localeCompare(b.code); })[0] || DATA.flows[0]; sel = cur ? cur.id : null; }
+    if (!selCycle || CYCLES.indexOf(selCycle) < 0) selCycle = cur ? cur.cycle : CYCLES[0];
+    if (selRole && !role(selRole)) selRole = null;
+    renderPicker(); renderFlow(); renderDocs();
+  }
+
+  /* ---------- live sync with Notion ---------- */
+  function fmt(ts) { var d = new Date(ts); return d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+  function setSync(text, showBtn, btnText) { $("syncText").textContent = text; var b = $("syncBtn"); b.hidden = !showBtn && !busy; b.disabled = busy; if (busy) b.textContent = "讀取中…"; else if (btnText) b.textContent = btnText; }
+  function q(u, refresh) {
+    return mcp.callTool("Notion", "notion-query-data-sources", { data: { mode: "sql", data_source_urls: [u], query: 'SELECT * FROM "' + u + '" LIMIT 500' } },
+      { cache: { staleTime: 60000, gcTime: 86400000, refresh: !!refresh } })
+      .then(function (res) { var p = res && res.payload; if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = null; } } if (!p || !Array.isArray(p.results)) throw { code: "tool_error", message: "回傳格式無法辨識" }; return { rows: p.results, at: res.cache && res.cache.storedAt }; });
+  }
+  function errText(e) {
+    switch (e && e.code) {
+      case "needs_reauth": return "Notion 連線已過期。請到 claude.ai 的設定 → 連接器重新連接 Notion。";
+      case "server_not_connected": case "selection_required": case "server_not_found": return "這個帳號還沒有連接 Notion。請到 claude.ai 的設定 → 連接器加入 Notion。";
+      case "not_in_manifest": case "consent_required": case "approval_required": return "尚未允許這個頁面使用 Notion，目前顯示存檔資料。";
+      case "blocked_by_policy": return "組織政策不允許這個頁面使用 Notion，目前顯示存檔資料。";
+      case "tool_error": return "Notion 回報錯誤：" + str(e.message).slice(0, 80);
+      default: return "暫時連不上 Notion，目前顯示存檔資料。";
+    }
+  }
+  function load(refresh, retried) {
+    if (!mcp || busy) return; busy = true;
+    setSync("正在讀取 Notion 最新資料…", false);
+    var S = SNAP.sources, out = {}, at = 0;
+    ["flows", "docs", "auth", "steps", "roles", "people"].reduce(function (p, k) {
+      return p.then(function () { return q(S[k], refresh); }).then(function (r) { out[k] = r.rows; if (r.at) at = Math.max(at, r.at); });
+    }, Promise.resolve()).then(function () {
+      busy = false; DATA = fromLive(out);
+      DATA.roles = out.roles.map(function (x) { return { id: hex32(x.url), name: str(x["職務"]), color: str(x["顏色"]), kind: str(x["性質"]) || "其他", order: Number(x["排序"]) || 999 }; }).filter(function (x) { return x.name; });
+      DATA.people = out.people.map(function (x) { return { name: str(x["姓名"]), email: str(x["Email"]), company: str(x["公司"]).split(/\s+/)[0] || "未分類", roles: rel(x["職務"]), left: x["已離職"] === "__YES__" || x["已離職"] === true }; }).filter(function (x) { return x.name; });
+      closeCard(true); hideWho(); renderAll();
+      setSync("已同步 Notion · " + fmt(at || Date.now()), true, "重新整理");
+    }).catch(function (e) {
+      busy = false;
+      if (e && e.retryable && !retried) { setTimeout(function () { load(refresh, true); }, Math.min(e.retryAfterMs || 1500 + Math.random() * 1500, 60000)); return; }
+      setSync(errText(e) + "（存檔時間 " + fmt(SNAP.at) + "）", true, "再試一次");
+    });
+  }
+
+  $("syncBtn").addEventListener("click", function () { load(true); });
+  window.addEventListener("hashchange", route);
+  document.addEventListener("click", function (ev) { hideWho(); if (pinned && !$("card").contains(ev.target)) closeCard(true); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { closeCard(true); hideWho(); } });
+  window.addEventListener("scroll", function () { placeCard(); placeWho(); }, true);
+  window.addEventListener("resize", function () { placeCard(); placeWho(); });
+  $("card").addEventListener("pointerenter", function () { clearTimeout(hideT); });
+  $("card").addEventListener("pointerleave", function () { if (!pinned) scheduleClose(); });
+
+  try { sel = localStorage.getItem("wh-flow"); } catch (e) {}
+  route(); renderAll();
+  setSync("存檔資料 · " + fmt(SNAP.at), false);
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("mcp").then(function (m) {
+      if (!m) { setSync("存檔資料 · " + fmt(SNAP.at) + "。用已連接 Notion 的 Claude 帳號開啟，才會讀取即時資料。", false); return; }
+      mcp = m; load(false);
+    }).catch(function () {});
+  }
+})();
+
+</script>
+</body>
+</html>
